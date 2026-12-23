@@ -7,11 +7,9 @@ import com.timewise.app.BuildConfig
 import com.timewise.app.data.ads.InterstitialAdManagerImpl
 import com.timewise.app.data.preferences.AdFrequencyPreferencesImpl
 import com.timewise.app.data.preferences.TemporaryUnlockPreferencesImpl
-import com.timewise.app.data.repository.PremiumRepositoryImpl
 import com.timewise.app.domain.ads.InterstitialAdController
 import com.timewise.app.domain.ads.RewardedAdController
 import com.timewise.app.domain.repository.AdFrequencyRepository
-import com.timewise.app.domain.repository.PremiumRepository
 import com.timewise.app.domain.repository.TemporaryUnlockRepository
 import dagger.Binds
 import dagger.Module
@@ -42,12 +40,6 @@ abstract class AdsModule {
 
     @Binds
     @Singleton
-    abstract fun bindPremiumRepository(
-        impl: PremiumRepositoryImpl
-    ): PremiumRepository
-
-    @Binds
-    @Singleton
     abstract fun bindAdFrequencyRepository(
         impl: AdFrequencyPreferencesImpl
     ): AdFrequencyRepository
@@ -72,8 +64,8 @@ abstract class AdsModule {
 
         @BannerAdUnitId
         @Provides
-        fun provideBannerAdUnitId(): String =
-            if (BuildConfig.USE_TEST_ADS) TEST_BANNER else BuildConfig.ADMOB_BANNER_ID
+        fun provideBannerAdUnitId(): String = BuildConfig.ADMOB_BANNER_ID
+
 
         @InterstitialAdUnitId
         @Provides

@@ -1,11 +1,11 @@
 package com.timewise.app.core.di
-/**Creamos una clase que me permita que cuando el ViewModel le pida a Hilt que muestre
- * una interfaz (TaskRepository) la inyecte con las dependencias necesarias. (muestre el código real**/
 
+import com.timewise.app.data.repository.CategoryCustomizationRepositoryImpl
 import com.timewise.app.data.repository.EventRepositoryImpl
 import com.timewise.app.data.repository.TaskRepositoryImpl
 import com.timewise.app.data.repository.TimeBlockRepositoryImpl
 import com.timewise.app.data.repository.UserPreferencesRepositoryImpl
+import com.timewise.app.domain.repository.CategoryCustomizationRepository
 import com.timewise.app.domain.repository.EventRepository
 import com.timewise.app.domain.repository.TaskRepository
 import com.timewise.app.domain.repository.TimeBlockRepository
@@ -22,24 +22,22 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindTaskRepository(
-        impl: TaskRepositoryImpl
-    ): TaskRepository
+    abstract fun bindTaskRepository(impl: TaskRepositoryImpl): TaskRepository
 
     @Binds
     @Singleton
-    abstract fun bindTimeBlockRepository(
-        impl: TimeBlockRepositoryImpl
-    ): TimeBlockRepository
+    abstract fun bindTimeBlockRepository(impl: TimeBlockRepositoryImpl): TimeBlockRepository
 
     @Binds
     @Singleton
-    abstract fun bindEventRepository(
-        impl: EventRepositoryImpl
-    ): EventRepository
+    abstract fun bindEventRepository(impl: EventRepositoryImpl): EventRepository
 
     @Binds
-    abstract fun bindUserPreferencesRepository(
-        impl: UserPreferencesRepositoryImpl
-    ): UserPreferencesRepository
+    abstract fun bindUserPreferencesRepository(impl: UserPreferencesRepositoryImpl): UserPreferencesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCategoryCustomizationRepository(
+        impl: CategoryCustomizationRepositoryImpl
+    ): CategoryCustomizationRepository
 }

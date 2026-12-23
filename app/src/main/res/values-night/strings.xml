@@ -23,14 +23,11 @@
     <string name="settings_section_language" />
     <string name="settings_section_notifications" />
     <string name="settings_notifications_enabled" />
-    <string name="language" />
     <string name="premium_status_active" />
     <string name="premium_status_free" />
     <string name="settings_premium_cta" />
     <string name="settings_notifications_blocked_action" />
     <string name="settings_section_premium" />
-    <string name="admob_app_id" />
-    <string name="admob_banner_agenda_id" />
     <string name="paywall_title" />
     <string name="paywall_cta_subscribe" />
     <string name="paywall_plan_annual_label" />

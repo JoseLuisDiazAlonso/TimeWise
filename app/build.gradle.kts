@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
-   // alias(libs.plugins.google.services)
+    // alias(libs.plugins.google.services)
     //alias(libs.plugins.firebase.crashlytics)
 }
 
@@ -39,14 +39,16 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val admobAppId = localProperties.getProperty("ADMOB_APP_ID")
-            ?: "ca-app-pub-3940256099942544~3347511713"
-        manifestPlaceholders["admobAppId"] = admobAppId
+        // ── AdMob: IDs de PRUEBA de Google (base → los usa debug) ──
+        // release los sobrescribe con los reales de local.properties
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
 
-        buildConfigField("String",  "ADMOB_APP_ID",      "\"$admobAppId\"")
-        buildConfigField("String",  "ADMOB_BANNER_ID",   "\"${localProperties.getProperty("ADMOB_BANNER_ID")  ?: "ca-app-pub-3940256099942544/6300978111"}\"")
-        buildConfigField("String",  "ADMOB_INTER_ID",    "\"${localProperties.getProperty("ADMOB_INTER_ID")   ?: "ca-app-pub-3940256099942544/1033173712"}\"")
-        buildConfigField("String",  "ADMOB_REWARDED_ID", "\"${localProperties.getProperty("ADMOB_REWARDED_ID")?: "ca-app-pub-3940256099942544/5224354917"}\"")
+        buildConfigField("String",  "ADMOB_APP_ID",      "\"ca-app-pub-3940256099942544~3347511713\"")
+        buildConfigField("String",  "ADMOB_BANNER_ID",   "\"ca-app-pub-3940256099942544/6300978111\"")
+        // Intersticial y rewarded: sin bloque real en AdMob → siempre de prueba.
+        // Si ya no se usan en el código, eliminar estas dos líneas.
+        buildConfigField("String",  "ADMOB_INTER_ID",    "\"ca-app-pub-3940256099942544/1033173712\"")
+        buildConfigField("String",  "ADMOB_REWARDED_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
         buildConfigField("Boolean", "USE_TEST_ADS",      "true")
 
         ksp {
@@ -66,7 +68,18 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("Boolean", "USE_TEST_ADS", "false")
+
+            // ── AdMob: IDs REALES (obligatorios en release) ──
+            val admobAppId = localProperties.getProperty("ADMOB_APP_ID")
+                ?: error("Falta ADMOB_APP_ID en local.properties")
+            val admobBannerId = localProperties.getProperty("ADMOB_BANNER_ID")
+                ?: error("Falta ADMOB_BANNER_ID en local.properties")
+
+            manifestPlaceholders["admobAppId"] = admobAppId
+            buildConfigField("String",  "ADMOB_APP_ID",    "\"$admobAppId\"")
+            buildConfigField("String",  "ADMOB_BANNER_ID", "\"$admobBannerId\"")
+            buildConfigField("Boolean", "USE_TEST_ADS",    "false")
+
             signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -139,10 +152,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     //val firebaseBom = platform(libs.firebase.bom)
-   // implementation(firebaseBom)
-   // implementation(libs.firebase.analytics)
-   // implementation(libs.firebase.crashlytics)
-   //implementation(libs.firebase.config)
+    // implementation(firebaseBom)
+    // implementation(libs.firebase.analytics)
+    // implementation(libs.firebase.crashlytics)
+    //implementation(libs.firebase.config)
 
     implementation(libs.admob)
     implementation(libs.play.billing)

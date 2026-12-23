@@ -43,11 +43,10 @@ fun AgendaScreen(
     viewModel: AgendaViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isPremium by viewModel.isPremium.collectAsStateWithLifecycle()
 
     AgendaContent(
         uiState = uiState,
-        isPremium = isPremium,
+        bannerAdUnitId = viewModel.bannerAdUnitId,
         onModeSelected = viewModel::setViewMode,
         onPreviousClick = viewModel::goToPreviousPeriod,
         onNextClick = viewModel::goToNextPeriod,
@@ -61,14 +60,14 @@ fun AgendaScreen(
 @Composable
 private fun AgendaContent(
     uiState: AgendaUiState,
-    isPremium: Boolean,
     onModeSelected: (AgendaViewMode) -> Unit,
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
     onTodayClick: () -> Unit,
     onTaskClick: (Task) -> Unit,
     onAddTaskClick: () -> Unit,
-    onToggleComplete: (Task) -> Unit
+    onToggleComplete: (Task) -> Unit,
+    bannerAdUnitId: String
 ) {
     Scaffold(
         modifier = Modifier
@@ -168,7 +167,7 @@ private fun AgendaContent(
             }
 
             BannerAdView(
-                adUnitId = stringResource(R.string.admob_banner_agenda_id),
+                adUnitId = bannerAdUnitId,
                 modifier = Modifier.fillMaxWidth()
             )
         }

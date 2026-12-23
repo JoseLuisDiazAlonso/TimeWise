@@ -362,8 +362,7 @@
 
     <!-- ⚠️ Google's official test ad unit IDs.
          Replace with your real AdMob console IDs before publishing. -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
-    <string name="admob_banner_agenda_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+
 
     <!--BILLING-->
     <string name="billing_monthly_price">€2,99/month</string>
@@ -452,6 +451,13 @@
 
     <!-- EN -->
     <string name="export_error">Failed to export report</string>
+
+    <string name="settings_section_categories">Categories</string>
+    <string name="settings_edit_categories">Edit category names and colors</string>
+    <string name="category_editor_hint">Tap a category to change its name or color. Your tasks are not changed.</string>
+    <string name="category_reset">Reset</string>
+    <string name="task_repeat_days_label">Repeat on these days</string>
+    <string name="task_repeat_days_hint">One task will be created for each selected day, starting from the chosen date (or today).</string>
 
 
 </resources>

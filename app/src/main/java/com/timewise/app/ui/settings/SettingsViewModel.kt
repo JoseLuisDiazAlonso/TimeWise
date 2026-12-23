@@ -38,7 +38,6 @@ class SettingsViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(
                     language = prefs.language,
                     notificationsEnabled = prefs.notificationsEnabled,
-                    isPremium = prefs.isPremium,
                     systemNotificationsBlocked =
                     !notificationPermissionChecker.areSystemNotificationsEnabled()
                 )

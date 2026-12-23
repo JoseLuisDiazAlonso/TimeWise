@@ -1,3 +1,5 @@
+// com/timewise/app/ui/timeblocking/components/DailyTimeGrid.kt
+
 package com.timewise.app.ui.timeblocking.components
 
 import androidx.compose.foundation.layout.Row
@@ -20,6 +22,9 @@ import com.timewise.app.ui.timeblocking.TimeGridConstants
  * Composable.
  * Dibuja el fondo de la rejilla horaria: 24 filas de altura TimeGridConstants.HOUR_HEIGHT_DP.dp
  * con una línea divisoria y la etiqueta de la hora a la izquierda.
+ *
+ * El ancho de la etiqueta de hora ahora sale de TimeGridConstants en vez de estar
+ * hardcodeado aquí, para que TimeBlockItem pueda alinearse exactamente con el mismo valor.
  *
  * Funciones:
  *  - fun DailyTimeGrid(modifier: Modifier = Modifier): Unit. Dibuja la rejilla horaria.
@@ -48,8 +53,8 @@ private fun TimeLabel(hour: Int) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
-            .width(40.dp)
-            .padding(top = 2.dp, end = 4.dp)
+            .width(TimeGridConstants.HOUR_LABEL_TEXT_WIDTH_DP.dp)
+            .padding(top = 2.dp, end = TimeGridConstants.HOUR_LABEL_END_PADDING_DP.dp)
     )
 }
 

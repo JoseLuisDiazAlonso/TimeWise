@@ -41,6 +41,7 @@ import com.timewise.app.ui.taskform.components.PrioritySelector
 import com.timewise.app.ui.taskform.components.ReminderSelector
 import com.timewise.app.ui.taskform.components.TaskDescriptionField
 import com.timewise.app.ui.taskform.components.TaskTitleField
+import com.timewise.app.ui.taskform.components.WeekdaySelector
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -157,6 +158,13 @@ fun TaskFormScreen(
                     onDateSelected = { viewModel.onDueDateChanged(it) },
                     onTimeSelected = { viewModel.onDueTimeChanged(it) }
                 )
+                if (!isEditing) {
+                    WeekdaySelector(
+                        selectedDays = uiState.selectedWeekdays,
+                        onDayToggled = { viewModel.onWeekdayToggled(it) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 ReminderSelector(
                     selected = uiState.reminderOption,
                     onOptionSelected = { viewModel.onReminderOptionChanged(it) },

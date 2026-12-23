@@ -2,24 +2,20 @@ package com.timewise.app.ui.agenda.components.ads
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ComposeCompilerApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
-import com.timewise.app.core.di.BannerAdUnitId
-import java.lang.reflect.Modifier
 
 /**
- *
- * Lo que hace es envolver la vista clasíca AdView con AndroidView
- *
- * */
-
+ * Envuelve la vista clásica AdView de AdMob con AndroidView.
+ * El ID del bloque llega desde fuera (AgendaViewModel ← AdsModule).
+ */
 @Composable
-fun BannerAdView (
-    modifier: androidx.compose.ui.Modifier,
-    @BannerAdUnitId adUnitId: String
+fun BannerAdView(
+    adUnitId: String,
+    modifier: Modifier = Modifier
 ) {
     AndroidView(
         modifier = modifier.fillMaxWidth(),
@@ -28,8 +24,8 @@ fun BannerAdView (
                 setAdSize(AdSize.BANNER)
                 this.adUnitId = adUnitId
                 loadAd(AdRequest.Builder().build())
-
             }
-        }
+        },
+        onRelease = { adView -> adView.destroy() }
     )
 }

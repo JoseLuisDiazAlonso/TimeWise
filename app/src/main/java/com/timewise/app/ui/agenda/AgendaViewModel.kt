@@ -2,8 +2,8 @@ package com.timewise.app.ui.agenda
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.timewise.app.core.di.BannerAdUnitId
 import com.timewise.app.domain.model.Task
-import com.timewise.app.domain.repository.PremiumRepository
 import com.timewise.app.domain.usecase.GetTasksUseCase
 import com.timewise.app.domain.usecase.ToggleTaskCompletedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,14 +21,8 @@ import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
-/** Modo de visualización de la agenda: un día, una semana completa, o todas las tareas sin filtrar. */
 enum class AgendaViewMode { DAILY, WEEKLY, ALL }
 
-/**
- * Estado único e inmutable que representa todo lo que la pantalla necesita pintar
- * en cada momento. En lugar de varios estados sueltos (Loading, Empty...), usamos
- * un único data class y calculamos isLoading / isEmpty como propiedades derivadas.
- */
 data class AgendaUiState(
     val viewMode: AgendaViewMode = AgendaViewMode.DAILY,
     val selectedDate: LocalDate = LocalDate.now(),
@@ -36,7 +30,6 @@ data class AgendaUiState(
     val dailyTasks: List<Task> = emptyList(),
     val weeklyTasks: Map<LocalDate, List<Task>> = emptyMap(),
     val allTasks: List<Task> = emptyList(),
-    // Progreso del día: solo se calcula/usa en modo DAILY (ver mockup "3 de 5 pendientes").
     val completedCount: Int = 0,
     val totalCount: Int = 0
 ) {
@@ -47,7 +40,6 @@ data class AgendaUiState(
             AgendaViewMode.ALL -> allTasks.isEmpty()
         }
 
-    /** Fracción 0f..1f de tareas completadas hoy. 0f si no hay tareas (evita división por 0). */
     val progress: Float
         get() = if (totalCount == 0) 0f else completedCount.toFloat() / totalCount
 }
@@ -55,8 +47,8 @@ data class AgendaUiState(
 @HiltViewModel
 class AgendaViewModel @Inject constructor(
     private val getTasksUseCase: GetTasksUseCase,
-    private val premiumRepository: PremiumRepository,
-    private val toggleTaskCompletedUseCase: ToggleTaskCompletedUseCase
+    private val toggleTaskCompletedUseCase: ToggleTaskCompletedUseCase,
+    @BannerAdUnitId val bannerAdUnitId: String
 ) : ViewModel() {
 
     private val _viewMode = MutableStateFlow(AgendaViewMode.DAILY)
@@ -73,13 +65,6 @@ class AgendaViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
         initialValue = AgendaUiState(isLoading = true)
     )
-
-    val isPremium: StateFlow<Boolean> = premiumRepository.observeIsPremium()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
-            initialValue = false
-        )
 
     fun setViewMode(mode: AgendaViewMode) {
         _viewMode.value = mode

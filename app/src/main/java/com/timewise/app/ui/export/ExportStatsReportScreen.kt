@@ -28,13 +28,12 @@ import com.timewise.app.ui.common.ResponsiveScrollableScreen
 
 /**
  * Composable que lanza el selector SAF, filtra el caso 'cancelado' (uri null) sin tocar
- * el ViewModel, y reacciona a ExportUiState con Snackbar o navegación al paywall.
+ * el ViewModel, y reacciona a ExportUiState con Snackbar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExportStatsReportScreen(
-    viewModel: ExportStatsReportViewModel = hiltViewModel(),
-    onNavigateToPaywall: () -> Unit
+    viewModel: ExportStatsReportViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -59,23 +58,16 @@ fun ExportStatsReportScreen(
                 snackbarHostState.showSnackbar(exportErrorMessage)
                 viewModel.consumeState()
             }
-            is ExportUiState.PremiumRequired -> {
-                onNavigateToPaywall()
-                viewModel.consumeState()
-            }
             // Idle y Loading no disparan ninguna acción -> Unit, nunca TODO()
             ExportUiState.Idle -> Unit
             ExportUiState.Loading -> Unit
+
         }
     }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        // ResponsiveScrollableScreen sustituye al Column suelto de nivel superior:
-        // esta pantalla es de contenido fijo (un único botón), no una lista, así
-        // que aquí SÍ corresponde el wrapper con scroll + ancho máximo centrado
-        // (el mismo patrón ya aplicado en TaskFormScreen).
         ResponsiveScrollableScreen(modifier = Modifier.padding(padding)) {
             Column(
                 modifier = Modifier.padding(16.dp),

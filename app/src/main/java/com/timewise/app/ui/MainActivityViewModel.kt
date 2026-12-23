@@ -2,13 +2,11 @@ package com.timewise.app.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.timewise.app.domain.repository.BillingRepository
 import com.timewise.app.domain.usecase.onboarding.IsOnboardingCompletedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -17,15 +15,9 @@ import javax.inject.Inject
  * el Splash Screen
  * **/
 
-/**
- * Etiqueta. @HiltViewModel
- * 1) Se injecta el constructor (isOnboardingCompletedUseCase) en el ViewModel()
- * 2) El bloque es ViewModel() con la variable startDestination**/
-
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
-    isOnboardingCompletedUseCase: IsOnboardingCompletedUseCase,
-    private val billingRepository: BillingRepository
+    isOnboardingCompletedUseCase: IsOnboardingCompletedUseCase
 ) : ViewModel() {
     val startDestination = isOnboardingCompletedUseCase()
         .map { completed -> if (completed) "agenda" else "onboarding"}
@@ -35,10 +27,4 @@ class MainActivityViewModel @Inject constructor(
             initialValue =  null
 
         )
-
-    init {
-        viewModelScope.launch {
-            billingRepository.verifyExistingPurchases()
-        }
-    }
 }

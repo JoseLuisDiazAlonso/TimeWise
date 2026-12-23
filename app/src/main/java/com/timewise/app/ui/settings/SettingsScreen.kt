@@ -26,11 +26,19 @@ import com.timewise.app.domain.model.AppLanguage
 import com.timewise.app.ui.common.ResponsiveScrollableScreen
 import kotlinx.coroutines.launch
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToPremium: () -> Unit,
+    onNavigateToCategories: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -83,14 +91,34 @@ fun SettingsScreen(
                         Text(stringResource(R.string.settings_notifications_blocked_action))
                     }
                 }
-
                 HorizontalDivider()
-                SettingsSectionHeader(stringResource(R.string.settings_section_premium))
-                PremiumStatusCard(
-                    isPremium = uiState.isPremium,
-                    onClick = onNavigateToPremium
+                SettingsSectionHeader(stringResource(R.string.settings_section_categories))
+                SettingsNavigationRow(
+                    title = stringResource(R.string.settings_edit_categories),
+                    onClick = onNavigateToCategories
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsNavigationRow(title: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null
+        )
     }
 }
