@@ -1,7 +1,6 @@
 package com.timewise.app.domain.usecase
 
 import android.net.Uri
-import com.timewise.app.domain.ads.IsFeatureUnlockedUseCase
 import com.timewise.app.domain.model.CategoryExportItem
 import com.timewise.app.domain.model.CategoryTimeStats
 import com.timewise.app.domain.model.ExportResult
@@ -17,15 +16,9 @@ import javax.inject.Inject
 
 class ExportStatsReportUseCase @Inject constructor(
     private val getTimeStatsUseCase: GetTimeStatsUseCase,
-    private val isFeatureUnlockedUseCase: IsFeatureUnlockedUseCase,
     private val exportStatsReportRepository: ExportStatsReportRepository
 ) {
     suspend operator fun invoke(uri: Uri): ExportResult {
-        val isUnlocked = isFeatureUnlockedUseCase.execute()
-        if (!isUnlocked) {
-            return ExportResult.PremiumRequired
-        }
-
         val summary: TimeStatsSummary = getTimeStatsUseCase(
             period = TimeStatsPeriod.SEMANAL,
             referenceDate = LocalDate.now()

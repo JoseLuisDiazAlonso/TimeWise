@@ -36,43 +36,22 @@ import com.timewise.app.domain.model.DailyHours
 import com.timewise.app.domain.model.TimeStatsPeriod
 import com.timewise.app.ui.common.ResponsiveScrollableScreen
 
+import com.timewise.app.ui.category.categoryOptionForHexOrNull
+import com.timewise.app.ui.category.displayName
+import com.timewise.app.ui.category.resolveCategoryColor
+
 @Composable
 fun StatisticsScreen(
-    onUpgradeClick: () -> Unit = {},
     onExportClick: () -> Unit = {},
     viewModel: StatisticsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    if (!uiState.isLoading && !uiState.isUnlocked) {
-        StatisticsLockedContent(onUpgradeClick = onUpgradeClick)
-    } else {
-        StatisticsContent(
-            uiState = uiState,
-            onPeriodSelected = viewModel::onPeriodSelected,
-            onExportClick = onExportClick
-        )
-    }
-}
-
-@Composable
-private fun StatisticsLockedContent(onUpgradeClick: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(
-            modifier = Modifier.padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                stringResource(R.string.stats_premium_locked),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = onUpgradeClick) {
-                Text(stringResource(R.string.premium_cta))
-            }
-        }
-    }
+    StatisticsContent(
+        uiState = uiState,
+        onPeriodSelected = viewModel::onPeriodSelected,
+        onExportClick = onExportClick
+    )
 }
 
 @Composable
@@ -181,7 +160,8 @@ private fun WeeklyBarChart(dailyHours: List<DailyHours>) {
 
 @Composable
 private fun CategoryRow(stat: CategoryTimeStats) {
-    val category = com.timewise.app.ui.timeblocking.categoryOptionForHex(stat.categoryColorHex)
+    val category = categoryOptionForHexOrNull(stat.categoryColorHex)
+    val name = category?.displayName() ?: stringResource(R.string.category_other)
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -192,11 +172,10 @@ private fun CategoryRow(stat: CategoryTimeStats) {
             Surface(
                 modifier = Modifier.width(12.dp).height(12.dp),
                 shape = RoundedCornerShape(3.dp),
-                color = runCatching { Color(android.graphics.Color.parseColor(stat.categoryColorHex)) }
-                    .getOrDefault(MaterialTheme.colorScheme.primary)
+                color = resolveCategoryColor(stat.categoryColorHex)
             ) {}
             Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(category.labelRes), style = MaterialTheme.typography.bodyMedium)
+            Text(name, style = MaterialTheme.typography.bodyMedium)
         }
         Text("${(stat.percentage * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
     }

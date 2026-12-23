@@ -6,7 +6,6 @@ package com.timewise.app.ui.export
  *  - Idle:ExportUiState
  *  - Loading:ExportUiState
  *  - Success:ExportUiState
- *  - PremiumRequired:ExportUiState
  *  - Error (val message: String):ExportUiState
  */
 
@@ -14,6 +13,5 @@ sealed class ExportUiState {
     data object Idle : ExportUiState()
     data object Loading : ExportUiState()
     data object Success : ExportUiState()
-    data object PremiumRequired : ExportUiState()
     data class Error(val message: String) : ExportUiState()
 }

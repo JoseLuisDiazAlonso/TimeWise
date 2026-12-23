@@ -15,13 +15,13 @@ import com.timewise.app.core.di.UserPreferenceDataStore
 /**
  * Esta clase controla las preferencias del usuario
  * Primero determinamos el modelo del dominio, después determinamos los valores por defecto que son:
- * español, notificaciones activadas y premium desactivado.
+ * español y notificaciones activadas.
  * Por último lo que hacemos es controlar los cambios del valor que el usuario lleve a cabo en
  * esos ajustes
  * **/
 
 class UserPreferencesRepositoryImpl @Inject constructor(
-   @UserPreferenceDataStore private val dataStore: DataStore<Preferences>
+    @UserPreferenceDataStore private val dataStore: DataStore<Preferences>
 ): UserPreferencesRepository {
     override suspend fun observeUserPreferences(): Flow<UserPreferences> =
         dataStore.data.map { prefs ->
@@ -29,8 +29,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 language = AppLanguage.fromCode(
                     prefs[PreferencesKeys.LANGUAGE_CODE] ?: AppLanguage.SPANISH.languageCode
                 ),
-                notificationsEnabled = prefs[PreferencesKeys.NOTIFICATIONS_ENABLED] ?: true,
-                isPremium = prefs[PreferencesKeys.IS_PREMIUM] ?: false
+                notificationsEnabled = prefs[PreferencesKeys.NOTIFICATIONS_ENABLED] ?: true
             )
         }
 
@@ -42,11 +41,6 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setNotificationsEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[PreferencesKeys.NOTIFICATIONS_ENABLED] = enabled
-        }
-    }
-    override suspend fun setPremium(isPremium: Boolean) {
-        dataStore.edit { prefs ->
-            prefs[PreferencesKeys.IS_PREMIUM] = isPremium
         }
     }
 

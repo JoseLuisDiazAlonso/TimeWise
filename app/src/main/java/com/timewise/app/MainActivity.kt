@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -21,12 +22,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.padding
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,16 +42,18 @@ import androidx.navigation.navArgument
 import com.timewise.app.data.local.locale.LocaleHelper
 import com.timewise.app.ui.MainActivityViewModel
 import com.timewise.app.ui.agenda.AgendaScreen
+import com.timewise.app.ui.category.CategoryCustomizationsViewModel
+import com.timewise.app.ui.category.CategoryEditorScreen
+import com.timewise.app.ui.category.LocalCategoryCustomizations
+import com.timewise.app.ui.export.ExportStatsReportScreen
 import com.timewise.app.ui.navigation.Destination
 import com.timewise.app.ui.navigation.InterstitialTriggerViewModel
 import com.timewise.app.ui.onboarding.OnboardingScreen
-import com.timewise.app.ui.paywall.PaywallScreen
 import com.timewise.app.ui.settings.SettingsScreen
 import com.timewise.app.ui.statistics.StatisticsScreen
 import com.timewise.app.ui.taskform.TaskFormScreen
 import com.timewise.app.ui.theme.TimeWiseTheme
 import com.timewise.app.ui.timeblocking.TimeBlockingScreen
-import com.timewise.app.ui.export.ExportStatsReportScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -69,108 +72,111 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
+            val categoryViewModel: CategoryCustomizationsViewModel = hiltViewModel()
+            val categoryCustomizations by categoryViewModel.customizations.collectAsStateWithLifecycle()
+
             LaunchedEffect(startDestination) {
                 if (startDestination != null) keepSplashOnScreen = false
             }
+
             TimeWiseTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    startDestination?.let { destination ->
-                        val navController = rememberNavController()
+                CompositionLocalProvider(LocalCategoryCustomizations provides categoryCustomizations) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        startDestination?.let { destination ->
+                            val navController = rememberNavController()
 
-                        val activity = LocalActivity.current
-                        val interstitialViewModel: InterstitialTriggerViewModel = hiltViewModel()
+                            val activity = LocalActivity.current
+                            val interstitialViewModel: InterstitialTriggerViewModel = hiltViewModel()
 
-                        LaunchedEffect(navController) {
-                            navController.currentBackStackEntryFlow.collect {
-                                if (activity != null) {
-                                    interstitialViewModel.maybeShowAd(activity)
+                            LaunchedEffect(navController) {
+                                navController.currentBackStackEntryFlow.collect {
+                                    if (activity != null) {
+                                        interstitialViewModel.maybeShowAd(activity)
+                                    }
                                 }
                             }
-                        }
 
-                        val bottomBarRoutes = setOf(
-                            Destination.Agenda.route,
-                            Destination.Calendar.route,
-                            Destination.Statistics.route,
-                            Destination.Settings.route
-                        )
-                        val backStackEntry by navController.currentBackStackEntryAsState()
-                        val showBottomBar = backStackEntry?.destination?.route in bottomBarRoutes
+                            val bottomBarRoutes = setOf(
+                                Destination.Agenda.route,
+                                Destination.Calendar.route,
+                                Destination.Statistics.route,
+                                Destination.Settings.route
+                            )
+                            val backStackEntry by navController.currentBackStackEntryAsState()
+                            val showBottomBar = backStackEntry?.destination?.route in bottomBarRoutes
 
-                        Scaffold(
-                            bottomBar = {
-                                if (showBottomBar) {
-                                    AppBottomBar(navController = navController)
+                            Scaffold(
+                                bottomBar = {
+                                    if (showBottomBar) {
+                                        AppBottomBar(navController = navController)
+                                    }
                                 }
-                            }
-                        ) { padding ->
-                            NavHost(
-                                navController = navController,
-                                startDestination = destination,
-                                modifier = Modifier.padding(padding)
-                            ) {
-                                composable(Destination.Onboarding.route) {
-                                    OnboardingScreen(
-                                        onFinished = {
-                                            navController.navigate(Destination.Agenda.route) {
-                                                popUpTo(Destination.Onboarding.route) { inclusive = true }
-                                            }
-                                        }
-                                    )
-                                }
-                                composable(Destination.Agenda.route) {
-                                    AgendaScreen(
-                                        onAddTaskClick = {
-                                            navController.navigate(Destination.TaskFormCreate.route)
-                                        },
-                                        onTaskClick = { task ->
-                                            navController.navigate(
-                                                Destination.TaskFormEdit.createRoute(task.id)
-                                            )
-                                        }
-                                    )
-                                }
-                                composable(Destination.Calendar.route) {
-                                    TimeBlockingScreen(
-                                        onUpgradeClick = { navController.navigate(Destination.Paywall.route) }
-                                    )
-                                }
-                                composable(Destination.Statistics.route) {
-                                    StatisticsScreen(
-                                        onUpgradeClick = { navController.navigate(Destination.Paywall.route) },
-                                        onExportClick = { navController.navigate(Destination.Export.route) }
-                                    )
-                                }
-                                composable(Destination.Export.route) {
-                                    ExportStatsReportScreen(
-                                        onNavigateToPaywall = { navController.navigate(Destination.Paywall.route) }
-                                    )
-                                }
-                                composable(Destination.Settings.route) {
-                                    SettingsScreen(
-                                        onNavigateBack = { navController.popBackStack() },
-                                        onNavigateToPremium = { navController.navigate(Destination.Paywall.route) }
-                                    )
-                                }
-                                composable(Destination.Paywall.route) {
-                                    PaywallScreen(
-                                        onPurchaseCompleted = { navController.popBackStack() }
-                                    )
-                                }
-                                composable(Destination.TaskFormCreate.route) {
-                                    TaskFormScreen(
-                                        onTaskSaved = { navController.popBackStack() },
-                                        onNavigateBack = { navController.popBackStack() }
-                                    )
-                                }
-                                composable(
-                                    route = Destination.TaskFormEdit.route,
-                                    arguments = listOf(navArgument("taskId") { type = NavType.LongType })
+                            ) { padding ->
+                                NavHost(
+                                    navController = navController,
+                                    startDestination = destination,
+                                    modifier = Modifier.padding(padding)
                                 ) {
-                                    TaskFormScreen(
-                                        onTaskSaved = { navController.popBackStack() },
-                                        onNavigateBack = { navController.popBackStack() }
-                                    )
+                                    composable(Destination.Onboarding.route) {
+                                        OnboardingScreen(
+                                            onFinished = {
+                                                navController.navigate(Destination.Agenda.route) {
+                                                    popUpTo(Destination.Onboarding.route) { inclusive = true }
+                                                }
+                                            }
+                                        )
+                                    }
+                                    composable(Destination.Agenda.route) {
+                                        AgendaScreen(
+                                            onAddTaskClick = {
+                                                navController.navigate(Destination.TaskFormCreate.route)
+                                            },
+                                            onTaskClick = { task ->
+                                                navController.navigate(
+                                                    Destination.TaskFormEdit.createRoute(task.id)
+                                                )
+                                            }
+                                        )
+                                    }
+                                    composable(Destination.Calendar.route) {
+                                        TimeBlockingScreen()
+                                    }
+                                    composable(Destination.Statistics.route) {
+                                        StatisticsScreen(
+                                            onExportClick = { navController.navigate(Destination.Export.route) }
+                                        )
+                                    }
+                                    composable(Destination.Export.route) {
+                                        ExportStatsReportScreen()
+                                    }
+                                    composable(Destination.Settings.route) {
+                                        SettingsScreen(
+                                            onNavigateBack = { navController.popBackStack() },
+                                            onNavigateToCategories = {
+                                                navController.navigate(Destination.CategoryEditor.route)
+                                            }
+                                        )
+                                    }
+                                    composable(Destination.CategoryEditor.route) {
+                                        CategoryEditorScreen(
+                                            onNavigateBack = { navController.popBackStack() }
+                                        )
+                                    }
+                                    composable(Destination.TaskFormCreate.route) {
+                                        TaskFormScreen(
+                                            onTaskSaved = { navController.popBackStack() },
+                                            onNavigateBack = { navController.popBackStack() }
+                                        )
+                                    }
+                                    composable(
+                                        route = Destination.TaskFormEdit.route,
+                                        arguments = listOf(navArgument("taskId") { type = NavType.LongType })
+                                    ) {
+                                        TaskFormScreen(
+                                            onTaskSaved = { navController.popBackStack() },
+                                            onNavigateBack = { navController.popBackStack() }
+                                        )
+                                    }
                                 }
                             }
                         }

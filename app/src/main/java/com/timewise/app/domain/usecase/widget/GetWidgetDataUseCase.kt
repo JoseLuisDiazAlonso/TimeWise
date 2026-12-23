@@ -1,6 +1,6 @@
 package com.timewise.app.domain.usecase.widget
 
-import com.timewise.app.domain.ads.IsFeatureUnlockedUseCase
+
 import com.timewise.app.domain.model.ReminderSummary
 import com.timewise.app.domain.model.ReminderType
 import com.timewise.app.domain.model.Task
@@ -22,20 +22,11 @@ import javax.inject.Inject
  * (tarea o bloque de tiempo) más cercano a la hora actual.
  */
 class GetWidgetDataUseCase @Inject constructor(
-    private val isFeatureUnlockedUseCase: IsFeatureUnlockedUseCase,
+
     private val taskRepository: TaskRepository,
     private val timeBlockRepository: TimeBlockRepository,
 ) {
     suspend operator fun invoke(): WidgetUiState {
-        val isUnlocked = isFeatureUnlockedUseCase.execute()
-
-        if (!isUnlocked) {
-            return WidgetUiState(
-                isUnlocked = false,
-                todayTask = emptyList(),
-                nextReminder = null
-            )
-        }
 
         val today = LocalDate.now()
 

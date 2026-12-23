@@ -13,5 +13,4 @@ interface UserPreferencesRepository {
     suspend fun observeUserPreferences() : Flow<UserPreferences>
     suspend fun setLanguage (language: AppLanguage)
     suspend fun setNotificationsEnabled (enabled: Boolean)
-    suspend fun setPremium (isPremium: Boolean)
 }

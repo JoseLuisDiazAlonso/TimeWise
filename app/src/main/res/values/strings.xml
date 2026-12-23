@@ -360,8 +360,8 @@
 
     <!-- ⚠️ IDs de prueba de Google (test ad unit IDs oficiales).
          Sustitúyelos por los tuyos reales de la consola de AdMob antes de publicar. -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
-    <string name="admob_banner_agenda_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+
+
 
     <!--BILLING MODULE-->
     <string name="billing_monthly_price">€2,99/mes</string>
@@ -447,5 +447,12 @@
     <string name="onboarding_step4_title">Sincronización en la nube</string>
     <string name="premium_feature_sync">Sincronización en la nube</string>
     <string name="export_error">No se pudo exportar el informe</string>
+
+    <string name="settings_section_categories">Categorías</string>
+    <string name="settings_edit_categories">Editar nombre y color de las categorías</string>
+    <string name="category_editor_hint">Toca una categoría para cambiar su nombre o su color. Tus tareas no se modifican.</string>
+    <string name="category_reset">Restablecer</string>
+    <string name="task_repeat_days_label">Repetir estos días</string>
+    <string name="task_repeat_days_hint">Se creará una tarea por cada día marcado, a partir de la fecha elegida (o de hoy).</string>
 
 </resources>

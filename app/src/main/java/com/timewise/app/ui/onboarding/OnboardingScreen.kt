@@ -16,7 +16,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.timewise.app.ui.common.MAX_CONTENT_WIDTH
 import kotlinx.coroutines.launch
 
-private const val TOTAL_PAGES = 6
+private const val TOTAL_PAGES = 5
 
 @Composable
 fun OnboardingScreen(
@@ -38,8 +38,7 @@ fun OnboardingScreen(
             when (page) {
                 0 -> LanguageSelectorPage()
                 1, 2, 3 -> WelcomePage(step = page - 1)
-                4 -> NotificationPermissionPage()
-                else -> PlansPage()
+                else -> NotificationPermissionPage()
             }
         }
 
